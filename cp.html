@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover">
-<title>淮安市青少年无人机足球训练 · 主副裁判系统 V1.1</title>
+<title>淮安市青少年无人机足球训练 · 主副裁判控制 V1.2</title>
+<link rel="preload" as="image" href="images/下载.jpg">
 <style>
     :root {
         --bg-deep: #040814;
@@ -63,6 +64,7 @@
     #fullscreen-container::after {
         content: '';
         position: absolute;
+        top: 0;
         left: 0;
         right: 0;
         height: 2px;
@@ -71,6 +73,7 @@
         opacity: 0.45;
         pointer-events: none;
         z-index: 1;
+        will-change: transform, opacity;
         animation: scanBeam 7s linear infinite;
     }
 
@@ -80,10 +83,10 @@
     }
 
     @keyframes scanBeam {
-        0% { top: -5%; opacity: 0; }
+        0% { transform: translateY(-5vh); opacity: 0; }
         10% { opacity: 0.55; }
         90% { opacity: 0.55; }
-        100% { top: 105%; opacity: 0; }
+        100% { transform: translateY(105vh); opacity: 0; }
     }
 
     /* 顶部 HUD 标题栏 */
@@ -96,9 +99,9 @@
         gap: 12px;
         margin-bottom: 24px;
         padding: 10px 42px;
-        background: linear-gradient(180deg, rgba(8, 20, 48, 0.82), rgba(4, 10, 26, 0.72));
+        background: linear-gradient(180deg, rgba(8, 20, 48, 0.86), rgba(4, 10, 26, 0.78));
         border-radius: 16px;
-        backdrop-filter: blur(22px);
+        backdrop-filter: blur(10px);
         border: 1px solid rgba(0, 229, 255, 0.35);
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 229, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.15);
         flex-wrap: wrap;
@@ -159,7 +162,6 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        backdrop-filter: blur(14px);
         transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.3s ease;
     }
 
@@ -170,7 +172,7 @@
         content: '';
         position: absolute;
         inset: 0;
-        background-image: url('images/下载2.jpg');
+        background-image: url('images/下载.jpg');
         background-repeat: no-repeat;
         background-size: 285% auto;
         opacity: 0.42;
@@ -394,9 +396,9 @@
         gap: 12px;
         margin-top: 22px;
         padding: 8px 26px;
-        background: rgba(6, 14, 32, 0.7);
+        background: rgba(6, 14, 32, 0.78);
         border-radius: 40px;
-        backdrop-filter: blur(20px);
+        backdrop-filter: blur(10px);
         border: 1px solid rgba(0, 229, 255, 0.15);
         flex-wrap: wrap;
     }
@@ -708,9 +710,10 @@
         inset: 0;
         z-index: 9999;
         background:
-            radial-gradient(circle at 50% 42%, rgba(0, 229, 255, 0.12) 0%, transparent 55%),
-            linear-gradient(160deg, #040917 0%, #02050d 100%);
-        backdrop-filter: blur(28px);
+            radial-gradient(circle at 50% 42%, rgba(0, 229, 255, 0.14) 0%, transparent 55%),
+            linear-gradient(160deg, rgba(4, 9, 23, 0.62) 0%, rgba(2, 5, 13, 0.74) 100%);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -849,16 +852,94 @@
         box-shadow: 0 25px 75px rgba(0, 0, 0, 0.85), 0 0 40px rgba(255, 42, 75, 0.32);
     }
 
+    button, .btn, .btn-timer, .setting-btn, .hist-chip {
+        touch-action: manipulation;
+    }
+
+    /* 手机端触控裁判按钮组（桌面端默认隐藏，移动端自动显示） */
+    .touch-controls {
+        display: none;
+        gap: 8px;
+        margin-top: 10px;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .touch-btn {
+        flex: 1;
+        min-width: 78px;
+        padding: 10px 8px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(0, 0, 0, 0.45);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+        transition: transform 0.1s, background 0.15s;
+    }
+    .touch-btn:active { transform: scale(0.94); }
+    .touch-btn.goal {
+        background: rgba(46, 204, 113, 0.25);
+        border-color: rgba(46, 204, 113, 0.55);
+        color: #8ee68e;
+    }
+    .touch-btn.own {
+        background: rgba(206, 147, 216, 0.2);
+        border-color: rgba(206, 147, 216, 0.45);
+        color: #e1bee7;
+    }
+    .touch-btn.foul {
+        background: rgba(255, 167, 38, 0.2);
+        border-color: rgba(255, 167, 38, 0.45);
+        color: #ffcc80;
+    }
+
     @media (max-width: 800px) {
-        #fullscreen-container { padding: 12px; }
-        .main-area { flex-direction: column; height: auto; max-height: none; gap: 10px; }
+        .touch-controls { display: flex; }
+        body { overflow-y: auto; overflow-x: hidden; align-items: flex-start; }
+        #fullscreen-container {
+            padding: 12px 10px 70px;
+            height: auto;
+            min-height: 100vh;
+            justify-content: flex-start;
+        }
+        .header {
+            margin-bottom: 12px;
+            padding: 8px 18px;
+            border-radius: 14px;
+            clip-path: none;
+            gap: 6px;
+        }
+        .title-editable, .title-static { font-size: clamp(18px, 4.8vw, 26px); }
+        .powerby { padding-left: 10px; font-size: 11px; }
+        .main-area { flex-direction: column; height: auto; max-height: none; min-height: 0; gap: 10px; }
         .main-area.single .team-card { flex: 1 1 auto; max-width: none; }
-        .team-card { padding: 14px; }
-        .modal-box { padding: 20px 16px; }
-        .setting-btn { padding: 10px 16px; font-size: 16px; }
-        .modal-box h2 { font-size: 30px; }
-        .round-badge { font-size: 24px; padding: 4px 22px; }
-        .stat-strip .ss-own, .stat-strip .ss-foul { font-size: 24px; gap: 4px; }
+        .team-card { padding: 14px 12px; border-radius: 18px; }
+        .team-name { font-size: 18px; padding: 4px 20px; }
+        .score-number { font-size: clamp(84px, 22vw, 130px); margin: 2px 0; }
+        .vs-center { min-width: 0; width: 100%; gap: 6px; }
+        .vs-text { display: none; }
+        .timer-display {
+            font-size: clamp(52px, 14vw, 84px);
+            padding: 8px 20px;
+            min-width: 0;
+            width: 100%;
+            max-width: 300px;
+            letter-spacing: 3px;
+        }
+        .btn-timer { padding: 8px 18px; font-size: 14px; }
+        .bottom-bar { margin-top: 14px; padding: 12px; border-radius: 18px; gap: 10px; }
+        .bottom-bar > div:last-child { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+        .btn { padding: 8px 14px; font-size: 13px; min-height: 36px; }
+        .status { justify-content: center; text-align: center; font-size: 12px; }
+        .fullscreen-hint { bottom: 12px; right: 12px; padding: 7px 14px; font-size: 13px; }
+        .modal-box { padding: 20px 14px; justify-content: flex-start; }
+        .setting-btn { padding: 10px 16px; font-size: 15px; }
+        .modal-box h2 { font-size: 26px; margin-bottom: 14px; }
+        .round-badge { font-size: 20px; padding: 4px 18px; }
+        .stat-strip .ss-own, .stat-strip .ss-foul { font-size: 20px; gap: 4px; }
         .hist-grid { grid-template-columns: 1fr; gap: 10px; }
         .hist-team { font-size: 16px; }
         .hist-score { font-size: 24px; min-width: 74px; }
@@ -873,7 +954,7 @@
     <div class="auth-card" id="authCard">
         <div class="auth-ring"><span>🛡️</span></div>
         <div class="auth-title">淮安青少年无人机足球裁判系统</div>
-        <div class="auth-sub">HARC TERMINAL ACCESS</div>
+        <div class="auth-sub">大鸾星 HARC TERMINAL ACCESS</div>
         <form id="authForm" autocomplete="off" onsubmit="return false;">
             <div class="auth-input-wrap">
                 <input type="password" id="authKeyInput" class="auth-input" placeholder="••••••••" autocomplete="new-password" spellcheck="false" autofocus>
@@ -888,7 +969,7 @@
     <div class="header">
         <span class="title-editable" id="mainTitle" contenteditable="false">淮安市青少年“西游逐梦·兵仙故里”无人机超级联赛</span>
         <span class="title-static">裁判系统</span>
-        <span class="powerby">HARC-V1.0</span>
+        <span class="powerby">大鸾星丨HARC-V1.0</span>
     </div>
 
     <div class="main-area" id="mainArea">
@@ -904,6 +985,11 @@
             </div>
             <div class="pk-actions pk-only" style="display: none;">
                 <button class="btn pk-jump-btn focusable-item" data-side="red" title="起飞指令前起飞 → 第一次警告，第二次判负">⚠ 抢飞</button>
+            </div>
+            <div class="touch-controls">
+                <button class="touch-btn goal" data-action="redGoal">⚽ 进球 +1</button>
+                <button class="touch-btn own match-only" data-action="redOwnGoal">🥅 乌龙</button>
+                <button class="touch-btn foul match-only" data-action="redPenalty">⚠️ 犯规</button>
             </div>
             <div class="players-list" id="redPlayersList"></div>
             <div class="sub-info">⏳ 等待手柄记分硬件…</div>
@@ -945,6 +1031,11 @@
             </div>
             <div class="pk-actions pk-only" style="display: none;">
                 <button class="btn pk-jump-btn focusable-item" data-side="blue" title="起飞指令前起飞 → 第一次警告，第二次判负">⚠ 抢飞</button>
+            </div>
+            <div class="touch-controls">
+                <button class="touch-btn goal" data-action="blueGoal">⚽ 进球 +1</button>
+                <button class="touch-btn own match-only" data-action="blueOwnGoal">🥅 乌龙</button>
+                <button class="touch-btn foul match-only" data-action="bluePenalty">⚠️ 犯规</button>
             </div>
             <div class="players-list" id="bluePlayersList"></div>
             <div class="sub-info">⏳ 等待手柄记分硬件…</div>
@@ -3323,7 +3414,22 @@
                 requestAnimationFrame(gamepadLoop);
                 return;
             }
-            const gps = navigator.getGamepads();
+            const gps = navigator.getGamepads ? navigator.getGamepads() : [];
+            let hasPad = false;
+            for (let i = 0; i < gps.length; i++) {
+                if (gps[i]) { hasPad = true; break; }
+            }
+            if (!hasPad && !padClaim) {
+                if (lastPadSignature !== 'idle') {
+                    lastPadSignature = 'idle';
+                    padRoleState = { p1: null, p2: null };
+                    updatePadHints(gps, []);
+                    window._padSignature = 'idle';
+                    try { if (window.refreshPadManager) window.refreshPadManager(); } catch(e) {}
+                }
+                requestAnimationFrame(gamepadLoop);
+                return;
+            }
             const keys = getDeviceKeys(gps);
 
             if (padClaim) {
@@ -3438,6 +3544,15 @@
 
     document.querySelectorAll('.pk-jump-btn').forEach(b => {
         b.onclick = () => recordFalseStart(b.dataset.side);
+    });
+
+    // 手机端触控裁判按钮绑定
+    const touchActions = { redGoal, redOwnGoal, redPenalty, blueGoal, blueOwnGoal, bluePenalty };
+    document.querySelectorAll('.touch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const fn = touchActions[btn.dataset.action];
+            if (fn) fn();
+        });
     });
 
     document.querySelectorAll('#typeGroup .setting-btn').forEach(b => {
